@@ -30,7 +30,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^7.5.0",
     "swagger-jsdoc": "^6.2.8",
-    "swagger-ui-express": "^5.0.0"
+    "swagger-ui-express": "^5.0.0",
+    "vercel": "^48.11.0"
   },
   "devDependencies": {
     "jest": "^29.6.2",
@@ -38,5 +39,3 @@
     "supertest": "^6.3.3"
   }
 }
-
-

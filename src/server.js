@@ -27,6 +27,35 @@ app.use('/api/', limiter);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+let isDatabaseConnected = false;
+
+const connectDatabaseOnce = async () => {
+  if (!isDatabaseConnected) {
+    try {
+      await connectDatabase();
+      isDatabaseConnected = true;
+    } catch (error) {
+      console.error('Database connection error:', error);
+      throw error;
+    }
+  }
+};
+
+if (process.env.VERCEL) {
+  app.use(async (req, res, next) => {
+    try {
+      await connectDatabaseOnce();
+      next();
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Database connection failed',
+        error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
+    }
+  });
+}
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
   customSiteTitle: 'Ecommerce API Documentation',
@@ -84,21 +113,23 @@ app.use((req, res) => {
 
 app.use(errorHandler);
 
-const startServer = async () => {
-  try {
-    await connectDatabase();
-    
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-      console.log(`API Documentation: http://localhost:${PORT}/api-docs`);
-    });
-  } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
-  }
-};
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    try {
+      await connectDatabase();
+      
+      app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+        console.log(`API Documentation: http://localhost:${PORT}/api-docs`);
+      });
+    } catch (error) {
+      console.error('Failed to start server:', error);
+      process.exit(1);
+    }
+  };
 
-startServer();
+  startServer();
+}
 
 module.exports = app;
 

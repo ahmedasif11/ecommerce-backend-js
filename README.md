@@ -221,6 +221,49 @@ npm test
 3. Get connection string
 4. Update `MONGODB_URI` in `.env`
 
+### Deploy to Vercel
+
+**Prerequisites:**
+- Vercel account (sign up at [vercel.com](https://vercel.com))
+- MongoDB Atlas connection string
+- GitHub repository (optional, but recommended)
+
+**Steps:**
+
+1. **Install Vercel CLI** (optional, for local testing):
+   ```bash
+   npm i -g vercel
+   ```
+
+2. **Deploy via Vercel Dashboard:**
+   - Go to [vercel.com](https://vercel.com)
+   - Click "New Project"
+   - Import your GitHub repository or upload your code
+   - Vercel will auto-detect the configuration from `vercel.json`
+
+3. **Set Environment Variables:**
+   In Vercel dashboard, go to Project Settings → Environment Variables and add:
+   - `MONGODB_URI` - Your MongoDB Atlas connection string
+   - `NODE_ENV` - Set to `production`
+   - `API_URL` - Your Vercel deployment URL (e.g., `https://your-app.vercel.app`)
+
+4. **Deploy:**
+   - Click "Deploy"
+   - Wait for deployment to complete
+   - Your API will be available at `https://your-app.vercel.app`
+
+**Deploy via CLI:**
+```bash
+vercel login
+vercel
+```
+
+**Important Notes:**
+- The `api/index.js` file is the entry point for Vercel serverless functions
+- Database connections are handled automatically with connection pooling
+- All routes are automatically routed through the Express app
+- Swagger documentation will be available at `/api-docs`
+
 ### Deploy to Render/Heroku
 1. Push code to GitHub
 2. Connect repository to Render/Heroku
